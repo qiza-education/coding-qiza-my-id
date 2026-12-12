@@ -9,6 +9,8 @@ import {
   FolderOpen,
   Gamepad2,
   Heart,
+  Maximize2,
+  Minimize2,
   Minus,
   Play,
   Plus,
@@ -155,6 +157,7 @@ export function GameStudio({
     createInitialGameRuntimeState(GAME_TEMPLATES[0].project)
   );
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
 
   const [unlockedTemplates, setUnlockedTemplates] = useState<string[]>([]);
   const [savedGames, setSavedGames] = useState<SavedGameSummary[]>([]);
@@ -219,6 +222,17 @@ export function GameStudio({
       setRuntimeState(createInitialGameRuntimeState(project));
     }
   }, [project, isPlaying]);
+
+  useEffect(() => {
+    if (!isMaximized) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMaximized(false);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [isMaximized]);
 
   // Global keyboard bindings while game is playing
   useEffect(() => {
@@ -910,6 +924,17 @@ export function GameStudio({
             >
               {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-blue-600" />}
             </button>
+
+            <button
+              type="button"
+              onClick={() => setIsMaximized(true)}
+              title="Perbesar Layar Game"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-xs font-bold cursor-pointer"
+              aria-label="Perbesar Layar Game"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Perbesar</span>
+            </button>
           </div>
         </div>
 
@@ -1139,6 +1164,215 @@ export function GameStudio({
         onClose={() => setCreditModal((prev) => ({ ...prev, open: false }))}
         onConfirm={handleConfirmCreditAction}
       />
+
+      {isMaximized && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-950 flex flex-col overflow-hidden select-none"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mode Layar Penuh Studio Game"
+        >
+          {/* Fullscreen Top HUD */}
+          <div className="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <Gamepad2 className="w-5 h-5 text-orange-400 shrink-0" />
+              <span className="font-display text-sm sm:text-base font-bold text-white truncate">
+                {project.title}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono font-bold text-amber-300 tabular-nums shrink-0">
+                <Coins className="w-3.5 h-3.5 text-amber-400" />
+                {runtimeState.score}
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono font-bold text-rose-400 tabular-nums shrink-0">
+                <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" />
+                {runtimeState.lives}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {isPlaying ? (
+                <button
+                  type="button"
+                  onClick={handleStopGame}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-white bg-red-600 hover:bg-red-700 cursor-pointer"
+                >
+                  <Square className="w-3.5 h-3.5 fill-current" />
+                  <span>Stop</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStartGame}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Mainkan</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleResetGame}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Reset</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onToggleMute}
+                className="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 cursor-pointer"
+                aria-label={muted ? 'Nyalakan suara' : 'Bisukan suara'}
+              >
+                {muted ? <VolumeX className="w-4 h-4 text-slate-400" /> : <Volume2 className="w-4 h-4 text-sky-400" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsMaximized(false)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold text-slate-900 bg-white hover:bg-slate-100 cursor-pointer"
+              >
+                <Minimize2 className="w-3.5 h-3.5" />
+                <span>Perkecil</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Enlarged Stage Arena */}
+          <div className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-5">
+            <div
+              className="relative w-full h-full max-w-[min(100%,calc((100vh-225px)*360/260))] max-h-full aspect-[360/260] rounded-2xl border-2 border-slate-700 shadow-2xl overflow-hidden"
+              style={{ background: backdropStyle.bgGradient }}
+            >
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundImage: `linear-gradient(to right, ${backdropStyle.gridColor} 1px, transparent 1px), linear-gradient(to bottom, ${backdropStyle.gridColor} 1px, transparent 1px)`,
+                  backgroundSize: '36px 26px',
+                }}
+              />
+
+              {runtimeState.sprites.map((sp) => {
+                if (!sp.visible) return null;
+                return (
+                  <div
+                    key={sp.id}
+                    style={{
+                      left: `${(sp.x / 360) * 100}%`,
+                      top: `${(sp.y / 260) * 100}%`,
+                    }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                  >
+                    {sp.speech && (
+                      <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white text-slate-900 border border-slate-300 shadow-md rounded-lg px-2.5 py-1 text-xs font-bold whitespace-nowrap z-20">
+                        {sp.speech}
+                      </div>
+                    )}
+                    <GameSpriteIcon kind={sp.kind} dir={sp.dir} className="w-12 h-12 sm:w-14 sm:h-14" />
+                  </div>
+                );
+              })}
+
+              {(runtimeState.status === 'won' || runtimeState.status === 'gameover') && (
+                <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center z-30 space-y-3">
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                    {runtimeState.status === 'won' ? 'Kamu Menang!' : 'Game Over'}
+                  </div>
+                  <p className="text-sm font-semibold text-slate-200">
+                    {runtimeState.statusMessage} · Skor: {runtimeState.score}
+                  </p>
+                  <div className="flex items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleStartGame}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>Main Lagi</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsMaximized(false)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-900 bg-white hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Minimize2 className="w-4 h-4" />
+                      <span>Kembali Edit</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Ergonomic Bottom Control Deck */}
+          <div className="bg-slate-900 border-t border-slate-800 px-4 sm:px-8 py-3 flex items-center justify-between gap-4 shrink-0">
+            <div className="grid grid-cols-3 gap-1.5 w-[156px]">
+              <div />
+              <button
+                type="button"
+                onPointerDown={() => handleDPadPress('up', true)}
+                onPointerUp={() => handleDPadPress('up', false)}
+                onPointerLeave={() => handleDPadPress('up', false)}
+                className="h-11 rounded-xl bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 active:bg-blue-600 flex items-center justify-center cursor-pointer"
+                aria-label="Panah Atas"
+              >
+                <ArrowUp className="w-5 h-5" />
+              </button>
+              <div />
+              <button
+                type="button"
+                onPointerDown={() => handleDPadPress('left', true)}
+                onPointerUp={() => handleDPadPress('left', false)}
+                onPointerLeave={() => handleDPadPress('left', false)}
+                className="h-11 rounded-xl bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 active:bg-blue-600 flex items-center justify-center cursor-pointer"
+                aria-label="Panah Kiri"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onPointerDown={() => handleDPadPress('down', true)}
+                onPointerUp={() => handleDPadPress('down', false)}
+                onPointerLeave={() => handleDPadPress('down', false)}
+                className="h-11 rounded-xl bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 active:bg-blue-600 flex items-center justify-center cursor-pointer"
+                aria-label="Panah Bawah"
+              >
+                <ArrowDown className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                onPointerDown={() => handleDPadPress('right', true)}
+                onPointerUp={() => handleDPadPress('right', false)}
+                onPointerLeave={() => handleDPadPress('right', false)}
+                className="h-11 rounded-xl bg-slate-800 border border-slate-700 text-white hover:bg-slate-700 active:bg-blue-600 flex items-center justify-center cursor-pointer"
+                aria-label="Panah Kanan"
+              >
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="hidden md:block text-center space-y-0.5">
+              <div className="text-xs font-bold text-slate-200">
+                Kontrol Keyboard: Tombol Panah / WASD & Spasi
+              </div>
+              <div className="text-[11px] text-slate-400">
+                Tekan tombol <strong>Esc</strong> atau <strong>Perkecil</strong> untuk kembali menyusun blok
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onPointerDown={() => handleDPadPress('space', true)}
+              onPointerUp={() => handleDPadPress('space', false)}
+              onPointerLeave={() => handleDPadPress('space', false)}
+              className="h-14 px-6 sm:px-8 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-display text-sm font-bold shadow-lg cursor-pointer"
+            >
+              SPASI / AKSI
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
