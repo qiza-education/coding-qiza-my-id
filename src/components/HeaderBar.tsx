@@ -52,13 +52,13 @@ export function HeaderBar({
         </div>
 
         {/* Mode Switcher: Misi Belajar vs Studio Game */}
-        <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
           <button
             type="button"
             onClick={() => onChangeMode('missions')}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
               activeMode === 'missions'
-                ? 'bg-white text-blue-700 shadow-xs'
+                ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -67,15 +67,15 @@ export function HeaderBar({
           <button
             type="button"
             onClick={() => onChangeMode('studio')}
-            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap text-white ${
               activeMode === 'studio'
-                ? 'bg-white text-orange-600 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-blue-700 ring-2 ring-blue-300 shadow-sm'
+                : 'bg-[#1E73BE] hover:bg-blue-700 shadow-xs'
             }`}
           >
             <Gamepad2 className="w-3.5 h-3.5" />
             <span>Studio Game</span>
-            {!isPro && <Lock className="w-3 h-3 text-amber-600" />}
+            {!isPro && <Lock className="w-3 h-3 text-amber-300" />}
           </button>
         </div>
       </div>
