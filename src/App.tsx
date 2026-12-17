@@ -445,6 +445,13 @@ export default function App() {
         },
         body: JSON.stringify({ token, level: levelNumber }),
       });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setSsoExpired(false);
+        setSsoErrorCode('BACKEND_UNREACHABLE');
+        setSsoError('Endpoint backend /api/sso/validate tidak merespons JSON. Pastikan Cloudflare Pages Functions aktif.');
+        return;
+      }
       const data = await res.json().catch(() => ({}));
       if (typeof data.portalUrl === 'string' && data.portalUrl) {
         setPortalUrl(data.portalUrl);
